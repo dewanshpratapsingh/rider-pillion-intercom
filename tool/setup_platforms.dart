@@ -44,6 +44,54 @@ void _android() {
       stdout.writeln('Android: minSdk set to 24 in $path.');
     }
   }
+
+  _raisePluginCompileSdk();
+}
+
+const _compileSdkMarker = '// offline_talk: raise plugin compileSdk';
+
+// Some plugins (flutter_pcm_sound) compile against an Android SDK that is
+// too old for the AndroidX libraries they pull in. Raise it for every plugin.
+void _raisePluginCompileSdk() {
+  const kts = '''
+$_compileSdkMarker
+subprojects {
+    val raiseCompileSdk = {
+        extensions.findByType(com.android.build.api.dsl.LibraryExtension::class.java)?.let {
+            if ((it.compileSdk ?: 0) < 36) it.compileSdk = 36
+        }
+    }
+    if (state.executed) raiseCompileSdk() else afterEvaluate { raiseCompileSdk() }
+}
+
+''';
+  const groovy = '''
+$_compileSdkMarker
+subprojects { p ->
+    def raise = {
+        if (p.plugins.hasPlugin('com.android.library') && (p.android.compileSdk ?: 0) < 36) {
+            p.android.compileSdk = 36
+        }
+    }
+    if (p.state.executed) raise() else p.afterEvaluate { raise() }
+}
+
+''';
+  for (final entry in {
+    'android/build.gradle.kts': kts,
+    'android/build.gradle': groovy,
+  }.entries) {
+    final f = File(entry.key);
+    if (!f.existsSync()) continue;
+    var src = f.readAsStringSync();
+    if (src.contains(_compileSdkMarker)) return;
+    // Must come before Flutter's `evaluationDependsOn(":app")` block.
+    final i = src.indexOf('subprojects');
+    src = i < 0 ? src + entry.value : src.substring(0, i) + entry.value + src.substring(i);
+    f.writeAsStringSync(src);
+    stdout.writeln('Android: plugin compileSdk raised to 36 in ${entry.key}.');
+    return;
+  }
 }
 
 void _ios() {
