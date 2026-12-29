@@ -21,6 +21,21 @@ iOS blocks Classic Bluetooth for apps, and Bluetooth Low Energy is too slow for 
 A hotspot works between any two phones and is much faster. Apps also can't switch the
 hotspot on themselves, which is why step 1 happens in system settings.
 
+## Get it on your phone without building
+
+Every push to `main` builds both apps on GitHub. Open the repo's **Actions** tab,
+click the latest **Build apps** run, and download from **Artifacts**
+(you must be signed in to GitHub). Each download is a zip: unzip it first.
+
+- **Android:** `offline-talk-android` contains `app-release.apk`. Copy it to the phone,
+  tap it, and allow "Install unknown apps" when asked.
+- **iPhone:** `offline-talk-ios` contains `offline-talk-unsigned.ipa`. On Windows, install
+  iTunes (from apple.com) and Sideloadly, plug in the iPhone, drag the `.ipa` into
+  Sideloadly and sign in with your Apple ID. On the iPhone, turn on
+  Settings → Privacy & Security → Developer Mode, then trust your Apple ID under
+  Settings → General → VPN & Device Management. With a free Apple ID the app must be
+  reinstalled every 7 days.
+
 ## Build it
 
 You need the [Flutter SDK](https://docs.flutter.dev/get-started/install) and Android
