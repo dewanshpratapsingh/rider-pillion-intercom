@@ -1,0 +1,23 @@
+name: offline_talk
+description: Talk to a nearby phone over a Wi-Fi hotspot. No internet or mobile data needed.
+publish_to: "none"
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.4.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Microphone capture as a raw PCM stream.
+  record: ^6.0.0
+  # Low-latency playback of raw PCM.
+  flutter_pcm_sound: ^3.0.0
+  # Reads the Wi-Fi gateway IP (the hotspot phone's address).
+  network_info_plus: ^6.1.0
+
+dev_dependencies:
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
